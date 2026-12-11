@@ -1,182 +1,127 @@
 # Ball Color Detection (Python + OpenCV)
 
-Aplikasi sederhana berbasis Python dan OpenCV untuk mendeteksi warna bola menggunakan kamera secara real-time.
+A simple real-time ball color detection application built with **Python and OpenCV**. This project uses a webcam or USB camera to detect objects based on their colors and display a bounding box with the corresponding label.
 
-Program mendeteksi objek berdasarkan warna dan memberikan label sesuai hasil deteksi:
+## Application Preview
 
-- 🔴 **Merah** → Kotak merah dengan label `RED BALL`.
-- 🔵 **Biru** → Kotak biru dengan label `BLUE BALL`.
-- 🟡 **Warna lain** → Kotak kuning dengan label `OTHER BALL`.
-- Jika tidak ada objek yang terdeteksi, program tidak menampilkan kotak deteksi.
+![Ball Color Detection Preview](balldetection.jpg)
 
-Proses deteksi warna menggunakan ruang warna **HSV (Hue, Saturation, Value)** dengan bantuan library OpenCV.
+## Features
 
-## 1. Features
+- **Red Ball** → Displays a red bounding box with the label `RED BALL`.
+- **Blue Ball** → Displays a blue bounding box with the label `BLUE BALL`.
+- **Other Colors** → Displays a yellow bounding box with the label `OTHER BALL`.
+- No bounding box is displayed when no object is detected.
+- Real-time object detection using a webcam or USB camera.
+- HSV Color Space for more effective color identification.
 
-- Real-time color detection menggunakan webcam.
-- Deteksi bola berwarna merah dan biru.
-- Identifikasi objek dengan warna lain.
-- Bounding box untuk menandai objek yang terdeteksi.
-- Label otomatis berdasarkan warna objek.
-- Pengaturan sumber kamera melalui parameter `--source`.
+## 1. Requirements
 
-## 2. Requirements
+Make sure your system has the following installed:
 
-Pastikan perangkat sudah memiliki:
+- Python 3.9 or newer
+- Webcam or USB camera
+- pip (Python Package Installer)
 
-- Python 3.9 atau lebih baru.
-- Webcam atau kamera USB.
-- pip (Python Package Installer).
-- OpenCV.
-- NumPy.
+## 2. Installation
 
-## 3. Installation
-
-Clone repository GitHub:
+First, clone this repository:
 
 ```bash
-git clone https://github.com/beryl dumanao/balldetection.git
+git clone https://github.com/beryl-dumanao/balldetection.git
 ```
 
-Masuk ke direktori project:
+Navigate to the project directory:
 
 ```bash
 cd balldetection
 ```
 
-Install semua dependency:
+Install the required dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-Jika instalasi melalui `requirements.txt` tidak tersedia, gunakan:
+Alternatively, install the libraries manually:
 
 ```bash
 python -m pip install opencv-python numpy
 ```
 
-## 4. How to Run
+## 3. Running the Program
 
-Jalankan program menggunakan kamera default:
+To use the default computer camera:
 
 ```bash
 python balldetection.py
 ```
 
-### Menggunakan USB Camera
-
-Jika menggunakan kamera eksternal, jalankan:
+To use an external USB camera:
 
 ```bash
 python balldetection.py --source 1
 ```
 
-Keterangan:
+**Note:** Make sure your camera is not being used by another application. Press the `q` key in the camera window to stop the program.
 
-- `--source 0` : Menggunakan kamera utama/default.
-- `--source 1` : Menggunakan kamera USB atau kamera eksternal.
+## 4. How It Works
 
-**Catatan:** Pastikan kamera tidak sedang digunakan oleh aplikasi lain.
+1. The program initializes the camera using `cv2.VideoCapture()`.
+2. Each camera frame is converted from BGR to HSV color space.
+3. Color masks are created for red and blue objects using `cv2.inRange()`.
+4. Morphological operations are applied to reduce noise in the detection masks.
+5. `cv2.findContours()` identifies the detected object regions.
+6. The largest contour that passes the minimum area threshold is selected.
+7. A bounding box and label are drawn around the detected object.
+8. If no red or blue object is detected, the program attempts to detect other colors and assigns the `OTHER BALL` label.
 
-Untuk menghentikan program, tekan tombol **Q** pada jendela kamera.
+## 5. Configuration
 
-## 5. How It Works
-
-Program bekerja melalui beberapa tahapan:
-
-1. **Camera Initialization**
-
-   Program membuka kamera menggunakan fungsi `cv2.VideoCapture()`.
-
-2. **Frame Capture**
-
-   Kamera mengambil gambar secara terus-menerus untuk diproses secara real-time.
-
-3. **Color Space Conversion**
-
-   Setiap frame dikonversi dari format BGR menjadi HSV agar proses identifikasi warna lebih mudah dilakukan.
-
-4. **Color Detection**
-
-   Program menggunakan `cv2.inRange()` untuk membuat mask berdasarkan rentang warna merah dan biru.
-
-5. **Noise Reduction**
-
-   Operasi morfologi digunakan untuk mengurangi noise pada hasil deteksi.
-
-6. **Contour Detection**
-
-   Fungsi `cv2.findContours()` digunakan untuk menemukan area objek berdasarkan mask yang dihasilkan.
-
-7. **Object Identification**
-
-   Kontur dengan luas terbesar yang memenuhi batas minimum dipilih sebagai objek yang terdeteksi.
-
-8. **Bounding Box and Label**
-
-   Program menggambar kotak di sekitar objek dan memberikan label:
-   - `RED BALL`
-   - `BLUE BALL`
-   - `OTHER BALL`
-
-## 6. Configuration
-
-Pengaturan deteksi dapat disesuaikan melalui kode Python.
-
-Contoh parameter:
+You can adjust the detection parameters in `balldetection.py`:
 
 ```python
 CAMERA_INDEX = 0
 MIN_CONTOUR_AREA = 800
 ```
 
-Penjelasan:
+Parameter descriptions:
 
-- `CAMERA_INDEX`: Menentukan sumber kamera yang digunakan.
-- `MIN_CONTOUR_AREA`: Menentukan luas minimum objek agar dianggap valid.
+- `CAMERA_INDEX = 0` uses the computer's default camera.
+- `CAMERA_INDEX = 1` can be used for an external camera.
+- `MIN_CONTOUR_AREA = 800` defines the minimum contour area required for an object to be detected.
 
-Semakin besar nilai `MIN_CONTOUR_AREA`, semakin besar objek yang harus terdeteksi.
+If too much noise is detected, increase the `MIN_CONTOUR_AREA` value. If the ball is difficult to detect, try decreasing it.
 
-Rentang HSV juga dapat disesuaikan dengan kondisi pencahayaan dan warna bola.
+The HSV ranges for red and blue can also be adjusted depending on lighting conditions and object colors.
 
-## 7. Notes and Limitations
+## 6. Notes and Limitations
 
-Beberapa faktor yang dapat memengaruhi hasil deteksi:
+- Detection accuracy depends on lighting conditions, reflections, camera distance, and background colors.
+- `OTHER BALL` detection is a simple approach for identifying objects with colors other than red and blue.
+- The program does not verify whether a detected object is actually spherical.
+- When multiple objects are present, the program selects one candidate based on the largest contour area.
+- For more stable results, use a background with colors that do not resemble the detected objects and maintain consistent lighting.
 
-- Intensitas dan kondisi pencahayaan.
-- Pantulan cahaya pada permukaan bola.
-- Jarak antara kamera dan objek.
-- Kesamaan warna objek dengan latar belakang.
-- Noise pada gambar kamera.
-
-Deteksi `OTHER BALL` merupakan pendekatan sederhana untuk mengenali objek dengan warna selain merah dan biru. Program belum menggunakan pengenalan bentuk untuk memastikan bahwa objek tersebut benar-benar berbentuk bola.
-
-Jika terdapat beberapa objek sekaligus, program versi ini memilih kandidat berdasarkan kontur dengan luas terbesar.
-
-## 8. Project Structure
+## 7. Project Structure
 
 ```text
 balldetection/
 │
-├── README.md
 ├── balldetection.py
 ├── balldetection.jpg
-└── requirements.txt
+├── requirements.txt
+└── README.md
 ```
 
-## 9. Technologies Used
+## 8. Technologies Used
 
-- **Python** – Programming language.
-- **OpenCV** – Image processing and computer vision.
-- **NumPy** – Numerical computation.
+- **Python** – Main programming language.
+- **OpenCV** – Image processing and object detection.
+- **NumPy** – Array operations and image data processing.
 - **HSV Color Space** – Color identification.
-- **Contour Detection** – Object detection.
+- **Contour Detection** – Object region detection.
 
-## 10. Author
+---
 
-Developed by **beryl dumanao**.
-
-GitHub Repository:
-
-https://github.com/beryl dumanao/balldetection
+**Developed by Beryl Dumanao**
